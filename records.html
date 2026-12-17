@@ -23,7 +23,7 @@
   --page:#F2F0EB;--hdr-bg:#D8DCE8;--hdr-ink:#1A2438;--hdr-sub:#4A5A80;--hdr-btn:#2C3A58;--hdr-btn-bd:#6A7898;
   --accent:#C4477A;--accent-ink:#fff;--heading:#1A2438;--top-chip:#F2F0EB;
   --stripe1:#B8C4D8;--stripe2:#8A9AB8;--stripe3:#C4477A;
-  --t-first:#C4477A;--t-high:#2C3A58;--t-medium:#6A7898;--t-someday:#A9A69B;
+  --t-first:#C4477A;--t-high:#2C3A58;--t-medium:#6A7898;--t-someday:#A9A69B;--t-np:#8A6FB0;
   --s-hunting:#2C3A58;--s-way:#BA7517;--s-have:#3B6D11;
 }
 html.holiday{
@@ -214,6 +214,7 @@ button{padding:8px 16px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;font
             <option value="high">High</option>
             <option value="medium" selected>Medium</option>
             <option value="someday">Someday</option>
+            <option value="notpressed">Not yet pressed</option>
             <option value="">—</option>
           </select>
         </div>
@@ -221,7 +222,7 @@ button{padding:8px 16px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;font
       <div class="frow">
         <div>
           <label class="mbox-label" for="f-vinyl">On vinyl?</label>
-          <select id="f-vinyl">
+          <select id="f-vinyl" onchange="if(this.value==='notpressed'&&document.getElementById('f-status').value==='hunting')document.getElementById('f-tier').value='notpressed'">
             <option value="yes">Yes</option>
             <option value="limited">Limited or used</option>
             <option value="notpressed">Not pressed</option>
@@ -348,9 +349,10 @@ var TIERS={
   first:  {l:'First',   v:'--t-first',  d:'Gotta own this on vinyl soon'},
   high:   {l:'High',    v:'--t-high',   d:'Will buy when I see it and have the budget'},
   medium: {l:'Medium',  v:'--t-medium', d:'Would grab it if I saw it kinda cheap'},
-  someday:{l:'Someday', v:'--t-someday',d:'Would grab it if I saw it cheap'}
+  someday:{l:'Someday', v:'--t-someday',d:'Would grab it if I saw it cheap'},
+  notpressed:{l:'Not yet pressed', v:'--t-np', d:'Waiting on a vinyl pressing'}
 };
-var TIER_ORDER=['first','high','medium','someday',''];
+var TIER_ORDER=['first','high','medium','someday','notpressed',''];
 var STATUS={
   hunting: {l:'Hunting',    v:'--s-hunting'},
   ontheway:{l:'On the way', v:'--s-way'},
@@ -457,12 +459,10 @@ function render(){
   if(view==='hunting'||view==='all'){
     var pool=data.filter(function(r){return view==='all'||r.status==='hunting';});
     var h='<button class="ctab'+(tier==='all'?' on':'')+'" onclick="setTier(\'all\')">All priorities</button>';
-    ['first','high','medium','someday'].forEach(function(k){
+    ['first','high','medium','someday','notpressed'].forEach(function(k){
       var n=pool.filter(function(r){return r.tier===k;}).length;
       h+='<span class="ctab-sep">·</span><button class="ctab'+(tier===k?' on':'')+'" title="'+esc(TIERS[k].d)+'" onclick="setTier(\''+k+'\')"'+(tier===k?' style="color:var('+TIERS[k].v+')"':'')+'>'+TIERS[k].l+' '+n+'</button>';
     });
-    var np=pool.filter(function(r){return r.vinyl==='notpressed';}).length;
-    h+='<span class="ctab-sep">·</span><button class="ctab'+(tier==='np'?' on':'')+'" onclick="setTier(\'np\')">Not on vinyl yet '+np+'</button>';
     tEl.innerHTML=h;tEl.style.display='';
   } else {tEl.innerHTML='';tEl.style.display='none';}
 
@@ -470,8 +470,7 @@ function render(){
   var q=document.getElementById('search').value.trim().toLowerCase();
   var f=data.filter(function(r){
     if(view!=='all'&&r.status!==view) return false;
-    if(tier==='np'){if(r.vinyl!=='notpressed')return false;}
-    else if(tier!=='all'&&r.tier!==tier) return false;
+    if(tier!=='all'&&r.tier!==tier) return false;
     if(q){
       var hay=[r.artist,r.album,r.notes,r.pressing,r.where].join(' ').toLowerCase();
       if(hay.indexOf(q)===-1) return false;
@@ -531,7 +530,7 @@ function row(r){
   if(r.notes) extras.push('<i>'+esc(r.notes)+'</i>');
   var side='';
   if(r.status==='hunting'){
-    side+=(r.vinyl==='notpressed'?'<span class="pill ghost">Not pressed</span>':r.vinyl==='limited'?'<span class="pill ghost">Limited/used</span>':'');
+    side+=(r.vinyl==='notpressed'&&r.tier!=='notpressed'?'<span class="pill ghost">Not pressed</span>':r.vinyl==='limited'?'<span class="pill ghost">Limited/used</span>':'');
     if(view==='all'||document.getElementById('srt').value!=='tier') side+=(TIERS[r.tier]?'<span class="pill" style="background:var('+TIERS[r.tier].v+')">'+TIERS[r.tier].l+'</span>':'');
   } else {
     if(view==='all') side+='<span class="pill" style="background:var('+st.v+')">'+st.l+'</span>';
@@ -558,7 +557,7 @@ function acts(r){
 function card(r){
   var st=STATUS[r.status]||STATUS.hunting,T=TIERS[r.tier];
   var pill=r.status==='hunting'?(T?'<span class="pill" style="background:var('+T.v+')">'+T.l+'</span>':''):'<span class="pill" style="background:var('+st.v+')">'+st.l+'</span>';
-  var tag=r.status==='hunting'&&r.vinyl==='notpressed'?'<span class="pill ghost card-tag">Not pressed</span>':'';
+  var tag=r.status==='hunting'&&r.vinyl==='notpressed'&&r.tier!=='notpressed'?'<span class="pill ghost card-tag">Not pressed</span>':'';
   var meta=r.status==='hunting'?'':(r.date?'<span class="row-date">'+esc(r.date.replace(/^Ordered /,''))+'</span>':'');
   return '<div class="card'+(currentUser?' edit':'')+'" id="r-'+r.id+'"'+(currentUser?' onclick="openM(\''+r.id+'\')"':'')+' title="'+esc([r.pressing,r.where,r.notes].filter(Boolean).join(' · '))+'">'
     +'<div class="cover"><span class="disc"></span>'+thumb(r)+'</div>'+tag

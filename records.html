@@ -625,7 +625,18 @@ function lookupCover(artist,album){
     var u=pickCover(res,artist,album);
     if(u||artist==='Various Artists') return u;
     return itunes(artist,'&attribute=artistTerm').then(function(r2){return pickCover(r2,artist,album);});
-  }).catch(function(){return '';});
+  }).catch(function(){return '';}).then(function(u){return u||coverArtArchive(artist,album);});
+}
+/* Fallback: MusicBrainz + Cover Art Archive, which has a lot that iTunes's search misses. */
+function coverArtArchive(artist,album){
+  var va=artist==='Various Artists'||artist==='Soundtrack';
+  var qq=(va?'':'artist:"'+artist.replace(/"/g,'')+'" AND ')+'releasegroup:"'+album.replace(/"/g,'').replace(/\s*\(.*?\)/g,'')+'"';
+  return fetch('https://musicbrainz.org/ws/2/release-group/?fmt=json&limit=5&query='+encodeURIComponent(qq)).then(function(r){return r.json();})
+    .then(function(j){var rg=(j['release-groups']||[]).filter(function(g){return g.score>=90;})[0];if(!rg)return '';
+      return fetch('https://coverartarchive.org/release-group/'+rg.id).then(function(c){return c.ok?c.json():{images:[]};})
+        .then(function(cj){var im=(cj.images||[]).filter(function(i){return i.front;})[0]||(cj.images||[])[0];
+          return im?((im.thumbnails&&(im.thumbnails['500']||im.thumbnails.large))||im.image).replace(/^http:/,'https:'):'';});
+    }).catch(function(){return '';});
 }
 function findCover(){
   var b=document.getElementById('findbtn');b.textContent='Looking...';b.disabled=true;

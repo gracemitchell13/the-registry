@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Records</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+<script>
+/* Same seasonal theme as the Registry: holiday look Nov 1 – Jan 6. Override with ?theme=holiday or ?theme=default */
+(function(){
+  var q=new URLSearchParams(location.search).get('theme');
+  var d=new Date(),m=d.getMonth(),day=d.getDate();
+  var season=(m===10||m===11||(m===0&&day<=6));
+  var on=q==='holiday'?true:q==='default'?false:season;
+  if(on) document.documentElement.classList.add('holiday');
+})();
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --page:#F2F0EB;--hdr-bg:#D8DCE8;--hdr-ink:#1A2438;--hdr-sub:#4A5A80;--hdr-btn:#2C3A58;--hdr-btn-bd:#6A7898;
+  --accent:#C4477A;--accent-ink:#fff;--heading:#1A2438;--top-chip:#F2F0EB;
+  --stripe1:#B8C4D8;--stripe2:#8A9AB8;--stripe3:#C4477A;
+  --t-first:#C4477A;--t-high:#2C3A58;--t-medium:#6A7898;--t-someday:#A9A69B;
+  --s-hunting:#2C3A58;--s-way:#BA7517;--s-have:#3B6D11;
+}
+html.holiday{
+  --page:#F4EEE3;--hdr-bg:#1E3A2F;--hdr-ink:#F7F1E3;--hdr-sub:#C9D6C8;--hdr-btn:#F7F1E3;--hdr-btn-bd:rgba(247,241,227,.45);
+  --accent:#A8243B;--accent-ink:#fff;--heading:#1E3A2F;--top-chip:#F4EEE3;
+  --stripe1:#A8243B;--stripe2:#C9A24A;--stripe3:#2F5443;
+  --t-first:#A8243B;--s-hunting:#1E3A2F;
+}
+body{font-family:'DM Sans',system-ui,sans-serif;font-size:17px;background:var(--page);color:#1a1a18;padding:2rem 1.5rem;max-width:960px;margin:0 auto}
+a{color:inherit}
+.hdr{overflow:hidden;margin-bottom:1.5rem;background:var(--hdr-bg);position:relative}
+.hdr-inner{position:relative;z-index:1;padding:1.4rem 1.5rem 1.1rem}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem}
+.hdr-kicker{font-size:12px;font-weight:500;letter-spacing:.12em;color:var(--hdr-ink);text-transform:uppercase;margin-bottom:.2rem}
+.hdr-title{font-family:'Josefin Sans',sans-serif;font-size:38px;font-weight:600;color:var(--hdr-ink);line-height:1;margin-bottom:.8rem;letter-spacing:.05em;text-transform:uppercase}
+.hdr-season{display:none;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;font-size:15px;color:#E4C77A;margin:-.45rem 0 .75rem}
+html.holiday .hdr-season{display:block}
+.hdr-link{font-size:13px;color:var(--hdr-sub);text-decoration:none;border-bottom:1px solid transparent}
+.hdr-link:hover{border-bottom-color:currentColor}
+.hdr-btns{display:flex;gap:8px;padding-top:4px;flex-wrap:wrap}
+.hdr-btn{font-size:12px;background:none;border:0.5px solid var(--hdr-btn-bd);color:var(--hdr-btn);font-weight:500;border-radius:6px;padding:5px 12px;cursor:pointer;font-family:inherit}
+.hdr-add{font-size:12px;background:var(--accent);border:none;color:var(--accent-ink);font-weight:500;border-radius:6px;padding:5px 12px;cursor:pointer;font-family:inherit}
+html.holiday .hdr{background-image:radial-gradient(circle at 12% 0%,rgba(201,162,74,.18),transparent 40%),radial-gradient(circle at 92% 100%,rgba(168,36,59,.22),transparent 45%)}
+html.holiday .hdr-add{box-shadow:0 0 0 1px rgba(228,199,122,.6)}
+#status{font-size:12px;color:var(--accent);margin-top:.4rem;min-height:16px}
+html.holiday #status{color:#E4C77A}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:.2rem}
+.stat{font-size:12px;color:var(--hdr-sub)}
+.stat b{font-size:20px;font-weight:500;color:var(--hdr-ink);margin-right:4px}
+.snow{position:absolute;inset:0;pointer-events:none;z-index:0;display:none}
+html.holiday .snow{display:block}
+.flake{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:0;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate(0,-10px);opacity:0}10%{opacity:.8}90%{opacity:.6}100%{transform:translate(var(--drift),260px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.snow{display:none!important}}
+
+.sec-h{font-family:'Josefin Sans',sans-serif;font-size:18px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--heading)}
+.acrd{background:#fff;border:0.5px solid rgba(0,0,0,.1);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem}
+html.holiday .acrd{border-top:3px solid #A8243B}
+html.holiday .acrd.alt{border-top-color:#2F5443}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;flex-direction:column;background:var(--top-chip);border-radius:8px;padding:7px 12px;cursor:pointer;max-width:220px;border:0;text-align:left;font-family:inherit}
+.chip-t{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip-a{font-size:12px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip-m{font-size:11px;color:#999;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty-note{font-size:14px;color:#999}
+
+.tbtn{background:transparent;border:none;padding:6px 14px;cursor:pointer;font-size:14px;border-radius:20px;font-family:inherit;color:#555}
+.tbtn.on{font-weight:500;color:#fff}
+.tbtn .n{opacity:.65;font-size:12px;margin-left:4px}
+.ctabs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:-.35rem 0 .85rem;font-size:12px}
+.ctab{background:none;border:0;border-bottom:1px solid transparent;padding:1px 0;font:inherit;font-size:12px;color:#999;cursor:pointer}
+.ctab:hover{color:#555}
+.ctab.on{color:#333;font-weight:600;border-bottom-color:currentColor}
+.ctab-sep{color:#ccc}
+.pill{display:inline-block;font-size:12px;font-weight:500;padding:3px 9px;border-radius:20px;white-space:nowrap;line-height:1.5;color:#fff}
+.pill.ghost{background:#F1EFE8;color:#6b6a63;font-weight:500}
+
+.group-h{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#888;margin:1.1rem 0 .4rem;display:flex;align-items:center;gap:8px}
+.group-h:first-child{margin-top:0}
+.group-h .dot{width:8px;height:8px;border-radius:50%}
+.group-h .gn{font-weight:400;letter-spacing:0;text-transform:none;color:#aaa}
+.list{display:flex;flex-direction:column;gap:2px}
+.row{display:flex;align-items:center;gap:12px;background:#fff;border:0.5px solid rgba(0,0,0,.08);border-radius:10px;padding:9px 12px;min-height:52px}
+.row:hover{background:#f8f7f5}
+.row.edit{cursor:pointer}
+.row-bar{width:4px;align-self:stretch;border-radius:2px;flex-shrink:0}
+.row-main{flex:1;min-width:0}
+.row-t{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-a{font-size:13px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-x{font-size:12px;color:#999;margin-top:2px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.row-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.row-date{font-size:11px;color:#aaa;white-space:nowrap}
+.row-acts{display:flex;gap:4px;flex-shrink:0;opacity:0;transition:opacity .1s}
+.row:hover .row-acts{opacity:1}
+.qbtn{font-size:12px;padding:4px 9px;border-radius:14px;border:0.5px solid rgba(0,0,0,.15);background:#fff;cursor:pointer;font-family:inherit;white-space:nowrap}
+.qbtn:hover{background:#f1efe8}
+.qbtn.got{border-color:var(--s-have);color:var(--s-have)}
+.qbtn.way{border-color:var(--s-way);color:var(--s-way)}
+.qbtn.del{border:0;color:#aaa;font-size:16px;padding:2px 6px}
+.qbtn.del:hover{color:#c00;background:none}
+.more{display:block;margin:12px auto 0;font-size:13px;color:#666;background:#fff}
+
+input,select,textarea{box-sizing:border-box;width:100%;padding:8px 10px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;font-size:14px;font-family:inherit;background:#fff;margin:0;color:#1a1a18}
+button{padding:8px 16px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;font-size:14px;font-family:inherit;cursor:pointer;background:#fff;color:#1a1a18}
+.mwrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center;padding:1rem}
+.mbox{background:#fff;border-radius:16px;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.mbox-header{padding:1.25rem 1.5rem 1rem;display:flex;align-items:flex-start;gap:1rem;background:var(--hdr-bg)}
+.mbox-cover{width:64px;height:64px;border-radius:50%;flex-shrink:0;background:#1a1a18;position:relative;box-shadow:inset 0 0 0 6px #2a2a28,inset 0 0 0 7px #3a3a37,inset 0 0 0 12px #222}
+.mbox-cover::after{content:"";position:absolute;inset:22px;border-radius:50%;background:var(--accent)}
+.mbox-header-text{flex:1;min-width:0}
+.mbox-kicker{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--hdr-sub);margin-bottom:4px}
+.mbox-title{font-size:18px;font-weight:600;line-height:1.2;min-height:22px;color:var(--hdr-ink)}
+.mbox-artist{font-size:13px;color:var(--hdr-sub);margin-top:3px;min-height:18px}
+.mbox-close{background:none;border:none;font-size:22px;cursor:pointer;line-height:1;padding:0;opacity:.6;color:var(--hdr-ink)}
+.mbox-body{padding:1rem 1.5rem 1.5rem;display:flex;flex-direction:column;gap:10px}
+.mbox-label{font-size:12px;color:#666;margin-bottom:3px;display:block}
+.frow{display:flex;gap:10px}
+.frow>div{flex:1;min-width:0}
+.err{font-size:13px;color:#c00;margin-top:3px;display:none}
+
+@media(max-width:600px){
+  body{padding:0 0 3rem}
+  .hdr-inner{padding:1rem 1rem .9rem}
+  .hdr-title{font-size:28px;margin-bottom:.5rem}
+  .hdr-kicker{font-size:10px}
+  .stat b{font-size:16px}
+  .acrd{border-radius:0;border-left:0;border-right:0;padding:1rem}
+  .controls{padding:0 1rem}
+  .list-wrap{padding:0 .5rem}
+  .row-acts{opacity:1}
+  .row{flex-wrap:wrap;gap:8px 10px}
+  .row-main{flex-basis:calc(100% - 90px)}
+  .row-acts{width:100%;justify-content:flex-end}
+  #tabs{flex-wrap:nowrap;overflow-x:auto}
+  .tbtn{padding:5px 10px;font-size:13px;white-space:nowrap}
+  .mwrap{align-items:flex-end;padding:0}
+  .mbox{border-radius:20px 20px 0 0;max-width:100%}
+  .chip{max-width:46%}
+}
+</style>
+</head>
+<body>
+
+<div id="mwrap" class="mwrap">
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <div class="mbox-header">
+      <div class="mbox-cover" aria-hidden="true"></div>
+      <div class="mbox-header-text">
+        <div class="mbox-kicker" id="mkicker">New record</div>
+        <div class="mbox-title" id="mtitle">Album</div>
+        <div class="mbox-artist" id="martist"></div>
+      </div>
+      <button class="mbox-close" onclick="closeM()" aria-label="Close">&times;</button>
+    </div>
+    <div class="mbox-body">
+      <div>
+        <label class="mbox-label" for="f-artist">Artist</label>
+        <input id="f-artist" type="text" oninput="preview()" autocomplete="off" list="artist-list">
+        <datalist id="artist-list"></datalist>
+        <div class="err" id="err-artist">Artist is required.</div>
+      </div>
+      <div>
+        <label class="mbox-label" for="f-album">Album</label>
+        <input id="f-album" type="text" oninput="preview()" autocomplete="off">
+        <div class="err" id="err-album">Album is required.</div>
+      </div>
+      <div class="frow">
+        <div>
+          <label class="mbox-label" for="f-status">Status</label>
+          <select id="f-status" onchange="statusChanged()">
+            <option value="hunting">Hunting</option>
+            <option value="ontheway">On the way</option>
+            <option value="have">Have</option>
+          </select>
+        </div>
+        <div>
+          <label class="mbox-label" for="f-tier">Priority</label>
+          <select id="f-tier">
+            <option value="first">First</option>
+            <option value="high">High</option>
+            <option value="medium" selected>Medium</option>
+            <option value="someday">Someday</option>
+            <option value="">—</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow">
+        <div>
+          <label class="mbox-label" for="f-vinyl">On vinyl?</label>
+          <select id="f-vinyl">
+            <option value="yes">Yes</option>
+            <option value="limited">Limited or used</option>
+            <option value="notpressed">Not pressed</option>
+          </select>
+        </div>
+        <div>
+          <label class="mbox-label" for="f-date">Date</label>
+          <input id="f-date" type="text" placeholder="e.g. Dec 17, 2026">
+        </div>
+      </div>
+      <div>
+        <label class="mbox-label" for="f-pressing">Pressing / edition</label>
+        <input id="f-pressing" type="text" placeholder="e.g. 2LP, red vinyl, original pressing">
+      </div>
+      <div>
+        <label class="mbox-label" for="f-where">Where</label>
+        <input id="f-where" type="text" placeholder="e.g. Thrift store, Barnes & Noble" list="where-list">
+        <datalist id="where-list"></datalist>
+      </div>
+      <div>
+        <label class="mbox-label" for="f-notes">Notes</label>
+        <textarea id="f-notes" rows="2" style="resize:vertical"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button onclick="saveM()" style="flex:1;font-weight:500;background:var(--accent);border-color:var(--accent);color:#fff" id="savebtn">Save</button>
+        <button onclick="closeM()" style="flex:1">Cancel</button>
+      </div>
+      <button id="delbtn" onclick="delFromModal()" style="display:none;border:0;color:#b33;font-size:13px;background:none;padding:4px">Remove this record</button>
+    </div>
+  </div>
+</div>
+
+<div class="hdr">
+  <div class="snow" id="snow"></div>
+  <div style="display:flex;height:6px;position:relative;z-index:1">
+    <div style="flex:1;background:var(--stripe1)"></div>
+    <div style="flex:1;background:var(--stripe2)"></div>
+    <div style="flex:1;background:var(--stripe3)"></div>
+    <div style="flex:1;background:var(--stripe2)"></div>
+    <div style="flex:1;background:var(--stripe1)"></div>
+  </div>
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <div>
+        <div class="hdr-kicker">What I have and what I'm hunting</div>
+        <div class="hdr-title">The Records</div>
+        <div class="hdr-season">Holiday edition, for the elves in my life</div>
+        <div class="stats" id="stats"></div>
+        <div id="status">Connecting...</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+        <div class="hdr-btns">
+          <button id="login-btn" class="hdr-btn" onclick="signIn()" style="display:none">Sign in</button>
+          <button id="export-btn" class="hdr-btn" onclick="exportCSV()" style="display:none">Export CSV</button>
+          <button id="logout-btn" class="hdr-btn" onclick="signOut()" style="display:none">Sign out</button>
+          <button id="add-btn" class="hdr-add" onclick="openM(null)" style="display:none">+ Add</button>
+        </div>
+        <a class="hdr-link" href="./">The Registry &rarr;</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="acrd">
+  <div class="sec-h" style="margin-bottom:.75rem">First on the List</div>
+  <div id="firsts"></div>
+</div>
+
+<div class="acrd alt" id="way-card" style="display:none">
+  <div class="sec-h" style="margin-bottom:.75rem">On the Way</div>
+  <div id="way"></div>
+</div>
+
+<div class="controls">
+  <div style="margin-bottom:.75rem">
+    <input id="search" type="search" placeholder="Search artists, albums, notes..." oninput="resetLimit();render()" aria-label="Search records">
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:.75rem">
+    <div id="tabs" style="display:flex;gap:5px" role="tablist"></div>
+  </div>
+  <div id="tiers" class="ctabs"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px">
+    <span id="cnt" style="font-size:14px;color:#666"></span>
+    <select id="srt" onchange="resetLimit();render()" style="font-size:13px;width:auto" aria-label="Sort"></select>
+  </div>
+</div>
+<div class="list-wrap">
+  <div id="list"></div>
+  <div id="empty" style="display:none;text-align:center;padding:3rem;color:#999">Nothing here.</div>
+  <button id="more" class="more" style="display:none" onclick="showMore()">Show more</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyC9tQzabbPW07TPmGwfG-1BJKlG2-C2QY4",
+  authDomain:"media-log-14b40.firebaseapp.com",
+  projectId:"media-log-14b40",
+  storageBucket:"media-log-14b40.firebasestorage.app",
+  messagingSenderId:"1015074403444",
+  appId:"1:1015074403444:web:886eb5875911029c928d21"
+});
+var db=firebase.firestore();
+var col=db.collection('records');
+var auth=firebase.auth();
+var currentUser=null;
+
+var TIERS={
+  first:  {l:'First',   v:'--t-first',  d:'Gotta own this on vinyl soon'},
+  high:   {l:'High',    v:'--t-high',   d:'Will buy when I see it and have the budget'},
+  medium: {l:'Medium',  v:'--t-medium', d:'Would grab it if I saw it kinda cheap'},
+  someday:{l:'Someday', v:'--t-someday',d:'Would grab it if I saw it cheap'}
+};
+var TIER_ORDER=['first','high','medium','someday',''];
+var STATUS={
+  hunting: {l:'Hunting',    v:'--s-hunting'},
+  ontheway:{l:'On the way', v:'--s-way'},
+  have:    {l:'Have',       v:'--s-have'}
+};
+var VINYL={yes:'On vinyl',limited:'Limited or used',notpressed:'Not pressed'};
+var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+var data=[],view='hunting',tier='all',editId=null,limit=150;
+
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function setStatus(m){document.getElementById('status').textContent=m;}
+function todayText(){var d=new Date();return MONTHS[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+/* Turn free-text dates like "Nov 6, 2026" into 2026-11-06 for sorting; anything else sorts last. */
+function toISO(t){
+  if(!t) return '';
+  var m=String(t).match(/([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2}),\s*(\d{4})/);
+  if(!m) return '';
+  var mi=MONTHS.indexOf(m[1]); if(mi<0) return '';
+  return m[3]+'-'+String(mi+1).padStart(2,'0')+'-'+String(m[2]).padStart(2,'0');
+}
+/* Sort "The White Stripes" under W, like the bins do. */
+function sortKey(s){return String(s||'').toLowerCase().replace(/^the\s+/,'');}
+
+auth.onAuthStateChanged(function(user){
+  currentUser=user;
+  document.getElementById('add-btn').style.display=user?'':'none';
+  document.getElementById('export-btn').style.display=user?'':'none';
+  document.getElementById('logout-btn').style.display=user?'':'none';
+  document.getElementById('login-btn').style.display=user?'none':'';
+  render();
+});
+function signIn(){
+  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){setStatus('Sign-in failed: '+e.message);});
+}
+function signOut(){auth.signOut();}
+
+col.onSnapshot(function(snap){
+  data=[];
+  snap.forEach(function(doc){var d=doc.data();d.id=doc.id;data.push(d);});
+  setStatus(data.length?'':'No records yet.');
+  fillLists();render();
+},function(err){setStatus('Connection error.');console.error(err);});
+
+function fillLists(){
+  var artists={},wheres={};
+  data.forEach(function(r){if(r.artist)artists[r.artist]=1;if(r.where)wheres[r.where]=1;});
+  document.getElementById('artist-list').innerHTML=Object.keys(artists).sort().map(function(a){return '<option value="'+esc(a)+'">';}).join('');
+  document.getElementById('where-list').innerHTML=Object.keys(wheres).sort().map(function(a){return '<option value="'+esc(a)+'">';}).join('');
+}
+
+function setView(v){view=v;tier='all';resetLimit();buildSort();render();}
+function setTier(t){tier=(tier===t?'all':t);resetLimit();render();}
+function resetLimit(){limit=150;}
+function showMore(){limit+=300;render();}
+
+function buildSort(){
+  var opts=view==='hunting'?[['tier','By priority'],['artist','Artist A–Z'],['album','Album A–Z']]
+          :view==='have'?[['recent','Recently added'],['artist','Artist A–Z'],['album','Album A–Z']]
+          :view==='ontheway'?[['recent','Recently ordered'],['artist','Artist A–Z']]
+          :[['artist','Artist A–Z'],['album','Album A–Z'],['recent','Most recent']];
+  document.getElementById('srt').innerHTML=opts.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join('');
+}
+
+function counts(){
+  var c={hunting:0,ontheway:0,have:0,all:data.length};
+  data.forEach(function(r){if(c[r.status]!==undefined)c[r.status]++;});
+  return c;
+}
+
+function render(){
+  var c=counts();
+  document.getElementById('stats').innerHTML=
+    '<span class="stat"><b>'+c.have+'</b>in the collection</span>'
+   +'<span class="stat"><b>'+c.hunting+'</b>on the hunt</span>'
+   +(c.ontheway?'<span class="stat"><b>'+c.ontheway+'</b>on the way</span>':'');
+
+  /* First on the list */
+  var firsts=data.filter(function(r){return r.status==='hunting'&&r.tier==='first';})
+    .sort(function(a,b){return sortKey(a.artist).localeCompare(sortKey(b.artist));});
+  document.getElementById('firsts').innerHTML=firsts.length
+    ?'<div class="chips">'+firsts.map(chip).join('')+'</div>'
+    :'<div class="empty-note">Nothing at First right now. Suspicious.</div>';
+
+  /* On the way */
+  var way=data.filter(function(r){return r.status==='ontheway';});
+  document.getElementById('way-card').style.display=way.length?'':'none';
+  document.getElementById('way').innerHTML='<div class="chips">'+way.map(function(r){return chip(r,true);}).join('')+'</div>';
+
+  /* Tabs */
+  var tabs=[['hunting','Hunting',c.hunting,'--s-hunting'],['ontheway','On the way',c.ontheway,'--s-way'],['have','Collection',c.have,'--s-have'],['all','Everything',c.all,'--hdr-sub']];
+  document.getElementById('tabs').innerHTML=tabs.map(function(t){
+    var on=view===t[0];
+    return '<button class="tbtn'+(on?' on':'')+'" role="tab" aria-selected="'+on+'" onclick="setView(\''+t[0]+'\')" style="background:'+(on?'var('+t[3]+')':'transparent')+'">'+t[1]+'<span class="n">'+t[2]+'</span></button>';
+  }).join('');
+
+  /* Tier filter (hunting / everything only) */
+  var tEl=document.getElementById('tiers');
+  if(view==='hunting'||view==='all'){
+    var pool=data.filter(function(r){return view==='all'||r.status==='hunting';});
+    var h='<button class="ctab'+(tier==='all'?' on':'')+'" onclick="setTier(\'all\')">All priorities</button>';
+    ['first','high','medium','someday'].forEach(function(k){
+      var n=pool.filter(function(r){return r.tier===k;}).length;
+      h+='<span class="ctab-sep">·</span><button class="ctab'+(tier===k?' on':'')+'" title="'+esc(TIERS[k].d)+'" onclick="setTier(\''+k+'\')"'+(tier===k?' style="color:var('+TIERS[k].v+')"':'')+'>'+TIERS[k].l+' '+n+'</button>';
+    });
+    var np=pool.filter(function(r){return r.vinyl==='notpressed';}).length;
+    h+='<span class="ctab-sep">·</span><button class="ctab'+(tier==='np'?' on':'')+'" onclick="setTier(\'np\')">Not on vinyl yet '+np+'</button>';
+    tEl.innerHTML=h;tEl.style.display='';
+  } else {tEl.innerHTML='';tEl.style.display='none';}
+
+  /* Filtered list */
+  var q=document.getElementById('search').value.trim().toLowerCase();
+  var f=data.filter(function(r){
+    if(view!=='all'&&r.status!==view) return false;
+    if(tier==='np'){if(r.vinyl!=='notpressed')return false;}
+    else if(tier!=='all'&&r.tier!==tier) return false;
+    if(q){
+      var hay=[r.artist,r.album,r.notes,r.pressing,r.where].join(' ').toLowerCase();
+      if(hay.indexOf(q)===-1) return false;
+    }
+    return true;
+  });
+  var s=document.getElementById('srt').value||'artist';
+  var byArtist=function(a,b){return sortKey(a.artist).localeCompare(sortKey(b.artist))||sortKey(a.album).localeCompare(sortKey(b.album));};
+  if(s==='tier') f.sort(function(a,b){return TIER_ORDER.indexOf(a.tier||'')-TIER_ORDER.indexOf(b.tier||'')||byArtist(a,b);});
+  else if(s==='album') f.sort(function(a,b){return sortKey(a.album).localeCompare(sortKey(b.album));});
+  else if(s==='recent') f.sort(function(a,b){return (b.dateISO||'').localeCompare(a.dateISO||'')||byArtist(a,b);});
+  else f.sort(byArtist);
+
+  document.getElementById('cnt').textContent=f.length+' '+(f.length===1?'record':'records');
+  document.getElementById('empty').style.display=f.length?'none':'block';
+  var shown=f.slice(0,limit);
+  var html='',lastGroup=null;
+  shown.forEach(function(r){
+    var g=null;
+    if(s==='tier'){g=r.tier||'';}
+    else if(s==='artist'){var k=sortKey(r.artist).charAt(0).toUpperCase();g=/[A-Z]/.test(k)?k:'#';}
+    if(g!==null&&g!==lastGroup){
+      if(lastGroup!==null) html+='</div>';
+      var n=f.filter(function(x){return s==='tier'?(x.tier||'')===g:((/[A-Z]/.test(sortKey(x.artist).charAt(0).toUpperCase())?sortKey(x.artist).charAt(0).toUpperCase():'#')===g);}).length;
+      if(s==='tier'){
+        var T=TIERS[g];
+        html+='<div class="group-h"><span class="dot" style="background:var('+(T?T.v:'--t-someday')+')"></span>'+(T?T.l:'No priority')+' <span class="gn">'+n+(T?' · '+esc(T.d):'')+'</span></div><div class="list">';
+      } else {
+        html+='<div class="group-h">'+g+' <span class="gn">'+n+'</span></div><div class="list">';
+      }
+      lastGroup=g;
+    } else if(lastGroup===null&&g===null&&html===''){html+='<div class="list">';lastGroup='__';}
+    html+=row(r);
+  });
+  if(shown.length) html+='</div>';
+  document.getElementById('list').innerHTML=html;
+  document.getElementById('more').style.display=f.length>limit?'':'none';
+  document.getElementById('more').textContent='Show more ('+(f.length-limit)+' left)';
+}
+
+function chip(r,showWhere){
+  var meta=showWhere?[r.where,r.date].filter(Boolean).join(' · '):(r.pressing||'');
+  return '<button class="chip" onclick="'+(currentUser?'openM(\''+r.id+'\')':'jumpTo(\''+r.id+'\')')+'">'
+    +'<span class="chip-t">'+esc(r.album)+'</span><span class="chip-a">'+esc(r.artist)+'</span>'
+    +(meta?'<span class="chip-m">'+esc(meta)+'</span>':'')+'</button>';
+}
+
+function row(r){
+  var st=STATUS[r.status]||STATUS.hunting;
+  var barVar=r.status==='hunting'?(TIERS[r.tier]?TIERS[r.tier].v:'--t-someday'):st.v;
+  var extras=[];
+  if(r.pressing) extras.push(esc(r.pressing));
+  if(r.status!=='hunting'&&r.where) extras.push(esc(r.where));
+  if(r.notes) extras.push('<i>'+esc(r.notes)+'</i>');
+  var side='';
+  if(r.status==='hunting'){
+    side+=(r.vinyl==='notpressed'?'<span class="pill ghost">Not pressed</span>':r.vinyl==='limited'?'<span class="pill ghost">Limited/used</span>':'');
+    if(view==='all'||document.getElementById('srt').value!=='tier') side+=(TIERS[r.tier]?'<span class="pill" style="background:var('+TIERS[r.tier].v+')">'+TIERS[r.tier].l+'</span>':'');
+  } else {
+    if(view==='all') side+='<span class="pill" style="background:var('+st.v+')">'+st.l+'</span>';
+    if(r.date) side+='<span class="row-date">'+esc(r.date)+'</span>';
+  }
+  var acts='';
+  if(currentUser){
+    if(r.status==='hunting') acts+='<button class="qbtn way" onclick="event.stopPropagation();quick(\''+r.id+'\',\'ontheway\')">Ordered</button>';
+    if(r.status!=='have') acts+='<button class="qbtn got" onclick="event.stopPropagation();quick(\''+r.id+'\',\'have\')">Got it</button>';
+    acts+='<button class="qbtn del" title="Remove" aria-label="Remove '+esc(r.album)+'" onclick="event.stopPropagation();delR(\''+r.id+'\')">&times;</button>';
+  }
+  return '<div class="row'+(currentUser?' edit':'')+'" id="r-'+r.id+'"'+(currentUser?' onclick="openM(\''+r.id+'\')"':'')+'>'
+    +'<span class="row-bar" style="background:var('+barVar+')"></span>'
+    +'<div class="row-main"><div class="row-t">'+esc(r.album)+'</div><div class="row-a">'+esc(r.artist)+'</div>'
+    +(extras.length?'<div class="row-x">'+extras.join(' · ')+'</div>':'')+'</div>'
+    +(side?'<div class="row-side">'+side+'</div>':'')
+    +(acts?'<div class="row-acts">'+acts+'</div>':'')
+    +'</div>';
+}
+
+function jumpTo(id){
+  var r=data.filter(function(x){return x.id===id;})[0];if(!r)return;
+  if(view!=='all'&&r.status!==view){view=r.status;tier='all';buildSort();}
+  document.getElementById('search').value='';limit=100000;render();
+  var el=document.getElementById('r-'+id);if(!el)return;
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+  el.style.transition='box-shadow .3s';el.style.boxShadow='0 0 0 3px '+cssv('--accent');
+  setTimeout(function(){el.style.boxShadow='';},1500);
+}
+
+/* One-tap status changes */
+function quick(id,to){
+  if(!currentUser) return;
+  var r=data.filter(function(x){return x.id===id;})[0];if(!r)return;
+  var upd={status:to,updated:firebase.firestore.FieldValue.serverTimestamp()};
+  if(to==='have'){upd.date=todayText();upd.dateISO=todayISO();}
+  if(to==='ontheway'){upd.date='Ordered '+todayText();upd.dateISO=todayISO();}
+  setStatus('Saving...');
+  col.doc(id).update(upd).then(function(){
+    setStatus((to==='have'?'Got it: ':'Ordered: ')+r.album+(to==='ontheway'?'. Where from? Tap it to add the store.':'.'));
+    setTimeout(function(){setStatus('');},4000);
+  }).catch(function(e){setStatus('Error: '+e.message);});
+}
+
+function delR(id){
+  if(!currentUser) return;
+  var r=data.filter(function(x){return x.id===id;})[0];if(!r)return;
+  if(!confirm('Remove "'+r.album+'" by '+r.artist+'?')) return;
+  col.doc(id).delete().catch(function(e){setStatus('Error: '+e.message);});
+}
+function delFromModal(){var id=editId;closeM();delR(id);}
+
+/* Add / edit form */
+function val(id){return document.getElementById(id).value.trim();}
+function setv(id,v){document.getElementById(id).value=v==null?'':v;}
+function preview(){
+  document.getElementById('mtitle').textContent=val('f-album')||'Album';
+  document.getElementById('martist').textContent=val('f-artist');
+}
+function statusChanged(){
+  var s=document.getElementById('f-status').value;
+  if((s==='have'||s==='ontheway')&&!val('f-date')) setv('f-date',(s==='ontheway'?'Ordered ':'')+todayText());
+}
+function openM(id){
+  if(!currentUser) return;
+  editId=id;
+  var r=id?data.filter(function(x){return x.id===id;})[0]:null;
+  document.getElementById('mkicker').textContent=r?(STATUS[r.status]||STATUS.hunting).l:'New record';
+  document.getElementById('savebtn').textContent=r?'Update':'Save';
+  document.getElementById('delbtn').style.display=r?'':'none';
+  ['err-artist','err-album'].forEach(function(e){document.getElementById(e).style.display='none';});
+  setv('f-artist',r?r.artist:'');setv('f-album',r?r.album:'');
+  setv('f-status',r?r.status:(view==='have'?'have':view==='ontheway'?'ontheway':'hunting'));
+  setv('f-tier',r?(r.tier||''):'medium');
+  setv('f-vinyl',r?(r.vinyl||'yes'):'yes');
+  setv('f-date',r?r.date:'');setv('f-pressing',r?r.pressing:'');setv('f-where',r?r.where:'');setv('f-notes',r?r.notes:'');
+  if(!r) statusChanged();
+  preview();
+  document.getElementById('mwrap').style.display='flex';
+  setTimeout(function(){document.getElementById(r?'f-album':'f-artist').focus();},50);
+}
+function closeM(){document.getElementById('mwrap').style.display='none';editId=null;}
+function saveM(){
+  if(!currentUser){setStatus('Sign in to save.');return;}
+  var artist=val('f-artist'),album=val('f-album');
+  document.getElementById('err-artist').style.display=artist?'none':'block';
+  document.getElementById('err-album').style.display=album?'none':'block';
+  if(!artist||!album) return;
+  var rec={
+    artist:artist,album:album,
+    status:document.getElementById('f-status').value,
+    tier:document.getElementById('f-tier').value,
+    vinyl:document.getElementById('f-vinyl').value,
+    pressing:val('f-pressing'),where:val('f-where'),date:val('f-date'),notes:val('f-notes'),
+    updated:firebase.firestore.FieldValue.serverTimestamp()
+  };
+  rec.dateISO=toISO(rec.date)||(rec.date?todayISO():'');
+  var id=editId;
+  if(!id){
+    var dup=data.filter(function(x){return sortKey(x.artist)===sortKey(artist)&&sortKey(x.album)===sortKey(album);})[0];
+    if(dup&&!confirm('"'+album+'" by '+artist+' is already listed ('+(STATUS[dup.status]||{}).l+'). Add it again anyway?')) return;
+    rec.added=firebase.firestore.FieldValue.serverTimestamp();
+  }
+  closeM();setStatus('Saving...');
+  (id?col.doc(id).update(rec):col.add(rec)).then(function(){
+    setStatus('Saved.');setTimeout(function(){setStatus('');},2000);
+  }).catch(function(e){setStatus('Error: '+e.message);console.error(e);});
+}
+document.addEventListener('keydown',function(ev){
+  if(ev.key==='Escape') closeM();
+  if(ev.key==='Enter'&&document.getElementById('mwrap').style.display==='flex'&&ev.target.tagName==='INPUT') saveM();
+});
+document.getElementById('mwrap').addEventListener('click',function(ev){if(ev.target===this) closeM();});
+
+/* Spreadsheet back out, any time */
+function exportCSV(){
+  var cols=['artist','album','status','tier','vinyl','pressing','where','date','notes'];
+  var head=['Artist','Album','Status','Priority','On vinyl?','Pressing / Edition','Where','Date','Notes'];
+  var rows=data.slice().sort(function(a,b){return sortKey(a.artist).localeCompare(sortKey(b.artist))||sortKey(a.album).localeCompare(sortKey(b.album));});
+  var lab=function(c,v){return c==='status'?((STATUS[v]||{}).l||v):c==='tier'?((TIERS[v]||{}).l||''):c==='vinyl'?(VINYL[v]||v):v;};
+  var q=function(s){s=String(s==null?'':s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  var csv=[head.join(',')].concat(rows.map(function(r){return cols.map(function(c){return q(lab(c,r[c]));}).join(',');})).join('\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='records-'+todayISO()+'.csv';a.click();
+}
+
+buildSort();render();
+
+(function makeSnow(){
+  if(!document.documentElement.classList.contains('holiday'))return;
+  var el=document.getElementById('snow');if(!el)return;var h='';
+  for(var i=0;i<28;i++){
+    var sz=(Math.random()*3+2).toFixed(1);
+    h+='<span class="flake" style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px;'
+      +'animation-duration:'+(Math.random()*8+9).toFixed(1)+'s;animation-delay:-'+(Math.random()*15).toFixed(1)+'s;'
+      +'--drift:'+(Math.random()*40-20).toFixed(0)+'px"></span>';
+  }
+  el.innerHTML=h;
+})();
+</script>
+</body>
+</html>

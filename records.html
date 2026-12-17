@@ -104,6 +104,29 @@ html.holiday .acrd.alt{border-top-color:#2F5443}
 .qbtn.way{border-color:var(--s-way);color:var(--s-way)}
 .qbtn.del{border:0;color:#aaa;font-size:16px;padding:2px 6px}
 .qbtn.del:hover{color:#c00;background:none}
+.th{width:46px;height:46px;border-radius:6px;flex-shrink:0;overflow:hidden;position:relative;background:#1f1f1d}
+.th img,.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.disc{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,var(--accent) 0 17%,#111 18% 22%,#2a2a28 23% 100%);transform:scale(.82)}
+.chip-row{display:flex;align-items:center;gap:8px}
+.chip .th{width:38px;height:38px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:#fff;border:0.5px solid rgba(0,0,0,.1);border-radius:12px;overflow:hidden;position:relative}
+.card.edit{cursor:pointer}
+.cover{width:100%;padding-top:100%;position:relative;background:#1f1f1d}
+.cover>*{position:absolute;inset:0}
+.cover .disc{transform:scale(.7)}
+.card-b{padding:.6rem .7rem .7rem}
+.card-t{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-a{font-size:12px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-m{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:6px;min-height:22px}
+.card .pill{font-size:11px;padding:2px 8px}
+.card-tag{position:absolute;top:6px;left:6px}
+.card-acts{position:absolute;top:6px;right:6px;display:flex;gap:4px;opacity:0;transition:opacity .1s}
+.card:hover .card-acts{opacity:1}
+.card-acts .qbtn{background:rgba(255,255,255,.92);font-size:11px;padding:3px 8px}
+.view-toggle{display:flex;gap:4px;background:#fff;border:0.5px solid rgba(0,0,0,.12);border-radius:8px;padding:3px}
+.view-btn{background:none;border:none;cursor:pointer;padding:5px 8px;border-radius:6px;font-size:14px;line-height:1;color:#888}
+.view-btn.on{background:#484560;color:#fff}
 .more{display:block;margin:12px auto 0;font-size:13px;color:#666;background:#fff}
 
 input,select,textarea{box-sizing:border-box;width:100%;padding:8px 10px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;font-size:14px;font-family:inherit;background:#fff;margin:0;color:#1a1a18}
@@ -112,6 +135,9 @@ button{padding:8px 16px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;font
 .mbox{background:#fff;border-radius:16px;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.2)}
 .mbox-header{padding:1.25rem 1.5rem 1rem;display:flex;align-items:flex-start;gap:1rem;background:var(--hdr-bg)}
 .mbox-cover{width:64px;height:64px;border-radius:50%;flex-shrink:0;background:#1a1a18;position:relative;box-shadow:inset 0 0 0 6px #2a2a28,inset 0 0 0 7px #3a3a37,inset 0 0 0 12px #222}
+.mbox-cover.has-img{box-shadow:none;border-radius:8px;overflow:hidden}
+.mbox-cover.has-img::after{display:none}
+.mbox-cover img{width:100%;height:100%;object-fit:cover}
 .mbox-cover::after{content:"";position:absolute;inset:22px;border-radius:50%;background:var(--accent)}
 .mbox-header-text{flex:1;min-width:0}
 .mbox-kicker{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--hdr-sub);margin-bottom:4px}
@@ -142,6 +168,8 @@ button{padding:8px 16px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;font
   .mwrap{align-items:flex-end;padding:0}
   .mbox{border-radius:20px 20px 0 0;max-width:100%}
   .chip{max-width:46%}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .card-acts{opacity:1}
 }
 </style>
 </head>
@@ -150,7 +178,7 @@ button{padding:8px 16px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;font
 <div id="mwrap" class="mwrap">
   <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle">
     <div class="mbox-header">
-      <div class="mbox-cover" aria-hidden="true"></div>
+      <div class="mbox-cover" id="mcover" aria-hidden="true"></div>
       <div class="mbox-header-text">
         <div class="mbox-kicker" id="mkicker">New record</div>
         <div class="mbox-title" id="mtitle">Album</div>
@@ -212,6 +240,13 @@ button{padding:8px 16px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;font
         <label class="mbox-label" for="f-where">Where</label>
         <input id="f-where" type="text" placeholder="e.g. Thrift store, Barnes & Noble" list="where-list">
         <datalist id="where-list"></datalist>
+      </div>
+      <div>
+        <label class="mbox-label" for="f-img">Cover image</label>
+        <div style="display:flex;gap:6px">
+          <input id="f-img" type="url" placeholder="https://..." oninput="preview()">
+          <button type="button" onclick="findCover()" id="findbtn" style="white-space:nowrap;font-size:13px;padding:6px 10px">Find cover</button>
+        </div>
       </div>
       <div>
         <label class="mbox-label" for="f-notes">Notes</label>
@@ -277,7 +312,13 @@ button{padding:8px 16px;border:0.5px solid rgba(0,0,0,.2);border-radius:8px;font
   <div id="tiers" class="ctabs"></div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px">
     <span id="cnt" style="font-size:14px;color:#666"></span>
-    <select id="srt" onchange="resetLimit();render()" style="font-size:13px;width:auto" aria-label="Sort"></select>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="view-toggle">
+        <button class="view-btn" id="vbtn-grid" onclick="setMode('grid')" title="Covers" aria-label="Cover view">&#x229E;</button>
+        <button class="view-btn" id="vbtn-list" onclick="setMode('list')" title="List" aria-label="List view">&#9776;</button>
+      </div>
+      <select id="srt" onchange="resetLimit();render()" style="font-size:13px;width:auto" aria-label="Sort"></select>
+    </div>
   </div>
 </div>
 <div class="list-wrap">
@@ -318,7 +359,10 @@ var STATUS={
 var VINYL={yes:'On vinyl',limited:'Limited or used',notpressed:'Not pressed'};
 var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-var data=[],view='hunting',tier='all',editId=null,limit=150;
+var data=[],view='hunting',tier='all',editId=null,limit=150,mode='grid';
+try{mode=localStorage.getItem('rec-mode')||'grid';}catch(e){}
+function setMode(m){mode=m;try{localStorage.setItem('rec-mode',m);}catch(e){}render();}
+function thumb(r){return r.imgurl?'<img loading="lazy" src="'+esc(r.imgurl)+'" alt="" onerror="this.remove()">':'';}
 
 function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -441,6 +485,8 @@ function render(){
   else if(s==='recent') f.sort(function(a,b){return (b.dateISO||'').localeCompare(a.dateISO||'')||byArtist(a,b);});
   else f.sort(byArtist);
 
+  document.getElementById('vbtn-grid').classList.toggle('on',mode==='grid');
+  document.getElementById('vbtn-list').classList.toggle('on',mode==='list');
   document.getElementById('cnt').textContent=f.length+' '+(f.length===1?'record':'records');
   document.getElementById('empty').style.display=f.length?'none':'block';
   var shown=f.slice(0,limit);
@@ -454,13 +500,13 @@ function render(){
       var n=f.filter(function(x){return s==='tier'?(x.tier||'')===g:((/[A-Z]/.test(sortKey(x.artist).charAt(0).toUpperCase())?sortKey(x.artist).charAt(0).toUpperCase():'#')===g);}).length;
       if(s==='tier'){
         var T=TIERS[g];
-        html+='<div class="group-h"><span class="dot" style="background:var('+(T?T.v:'--t-someday')+')"></span>'+(T?T.l:'No priority')+' <span class="gn">'+n+(T?' · '+esc(T.d):'')+'</span></div><div class="list">';
+        html+='<div class="group-h"><span class="dot" style="background:var('+(T?T.v:'--t-someday')+')"></span>'+(T?T.l:'No priority')+' <span class="gn">'+n+(T?' · '+esc(T.d):'')+'</span></div><div class="'+mode+'">';
       } else {
-        html+='<div class="group-h">'+g+' <span class="gn">'+n+'</span></div><div class="list">';
+        html+='<div class="group-h">'+g+' <span class="gn">'+n+'</span></div><div class="'+mode+'">';
       }
       lastGroup=g;
-    } else if(lastGroup===null&&g===null&&html===''){html+='<div class="list">';lastGroup='__';}
-    html+=row(r);
+    } else if(lastGroup===null&&g===null&&html===''){html+='<div class="'+mode+'">';lastGroup='__';}
+    html+=mode==='grid'?card(r):row(r);
   });
   if(shown.length) html+='</div>';
   document.getElementById('list').innerHTML=html;
@@ -471,8 +517,9 @@ function render(){
 function chip(r,showWhere){
   var meta=showWhere?[r.where,r.date].filter(Boolean).join(' · '):(r.pressing||'');
   return '<button class="chip" onclick="'+(currentUser?'openM(\''+r.id+'\')':'jumpTo(\''+r.id+'\')')+'">'
-    +'<span class="chip-t">'+esc(r.album)+'</span><span class="chip-a">'+esc(r.artist)+'</span>'
-    +(meta?'<span class="chip-m">'+esc(meta)+'</span>':'')+'</button>';
+    +'<span class="chip-row"><span class="th">'+(r.imgurl?thumb(r):'<span class="disc"></span>')+'</span><span style="min-width:0">'
+    +'<span class="chip-t" style="display:block">'+esc(r.album)+'</span><span class="chip-a" style="display:block">'+esc(r.artist)+'</span>'
+    +(meta?'<span class="chip-m" style="display:block">'+esc(meta)+'</span>':'')+'</span></span></button>';
 }
 
 function row(r){
@@ -490,21 +537,35 @@ function row(r){
     if(view==='all') side+='<span class="pill" style="background:var('+st.v+')">'+st.l+'</span>';
     if(r.date) side+='<span class="row-date">'+esc(r.date)+'</span>';
   }
-  var acts='';
-  if(currentUser){
-    if(r.status==='hunting') acts+='<button class="qbtn way" onclick="event.stopPropagation();quick(\''+r.id+'\',\'ontheway\')">Ordered</button>';
-    if(r.status!=='have') acts+='<button class="qbtn got" onclick="event.stopPropagation();quick(\''+r.id+'\',\'have\')">Got it</button>';
-    acts+='<button class="qbtn del" title="Remove" aria-label="Remove '+esc(r.album)+'" onclick="event.stopPropagation();delR(\''+r.id+'\')">&times;</button>';
-  }
+  var ac=currentUser?acts(r)+'<button class="qbtn del" title="Remove" aria-label="Remove '+esc(r.album)+'" onclick="event.stopPropagation();delR(\''+r.id+'\')">&times;</button>':'';
   return '<div class="row'+(currentUser?' edit':'')+'" id="r-'+r.id+'"'+(currentUser?' onclick="openM(\''+r.id+'\')"':'')+'>'
     +'<span class="row-bar" style="background:var('+barVar+')"></span>'
+    +'<span class="th"><span class="disc"></span>'+thumb(r)+'</span>'
     +'<div class="row-main"><div class="row-t">'+esc(r.album)+'</div><div class="row-a">'+esc(r.artist)+'</div>'
     +(extras.length?'<div class="row-x">'+extras.join(' · ')+'</div>':'')+'</div>'
     +(side?'<div class="row-side">'+side+'</div>':'')
-    +(acts?'<div class="row-acts">'+acts+'</div>':'')
+    +(ac?'<div class="row-acts">'+ac+'</div>':'')
     +'</div>';
 }
 
+function acts(r){
+  if(!currentUser) return '';
+  var a='';
+  if(r.status==='hunting') a+='<button class="qbtn way" onclick="event.stopPropagation();quick(\''+r.id+'\',\'ontheway\')">Ordered</button>';
+  if(r.status!=='have') a+='<button class="qbtn got" onclick="event.stopPropagation();quick(\''+r.id+'\',\'have\')">Got it</button>';
+  return a;
+}
+function card(r){
+  var st=STATUS[r.status]||STATUS.hunting,T=TIERS[r.tier];
+  var pill=r.status==='hunting'?(T?'<span class="pill" style="background:var('+T.v+')">'+T.l+'</span>':''):'<span class="pill" style="background:var('+st.v+')">'+st.l+'</span>';
+  var tag=r.status==='hunting'&&r.vinyl==='notpressed'?'<span class="pill ghost card-tag">Not pressed</span>':'';
+  var meta=r.status==='hunting'?'':(r.date?'<span class="row-date">'+esc(r.date.replace(/^Ordered /,''))+'</span>':'');
+  return '<div class="card'+(currentUser?' edit':'')+'" id="r-'+r.id+'"'+(currentUser?' onclick="openM(\''+r.id+'\')"':'')+' title="'+esc([r.pressing,r.where,r.notes].filter(Boolean).join(' · '))+'">'
+    +'<div class="cover"><span class="disc"></span>'+thumb(r)+'</div>'+tag
+    +(currentUser?'<div class="card-acts">'+acts(r)+'</div>':'')
+    +'<div class="card-b"><div class="card-t">'+esc(r.album)+'</div><div class="card-a">'+esc(r.artist)+'</div>'
+    +'<div class="card-m">'+pill+meta+'</div></div></div>';
+}
 function jumpTo(id){
   var r=data.filter(function(x){return x.id===id;})[0];if(!r)return;
   if(view!=='all'&&r.status!==view){view=r.status;tier='all';buildSort();}
@@ -543,6 +604,36 @@ function setv(id,v){document.getElementById(id).value=v==null?'':v;}
 function preview(){
   document.getElementById('mtitle').textContent=val('f-album')||'Album';
   document.getElementById('martist').textContent=val('f-artist');
+  var c=document.getElementById('mcover'),u=val('f-img');
+  c.classList.toggle('has-img',!!u);
+  c.innerHTML=u?'<img src="'+esc(u)+'" alt="" onerror="this.parentNode.classList.remove(\'has-img\');this.remove()">':'';
+}
+/* Cover lookup via the iTunes Search API (free, no key). */
+function norm(s){return String(s||'').toLowerCase().replace(/^the\s+/,'').replace(/&/g,'and').replace(/[^a-z0-9]/g,'');}
+function itunes(term,extra){return fetch('https://itunes.apple.com/search?media=music&entity=album&limit='+(extra?200:15)+(extra||'')+'&term='+encodeURIComponent(term)).then(function(r){return r.json();}).then(function(j){return j.results||[];});}
+function pickCover(res,artist,album){
+  var va=artist==='Various Artists',na=norm(artist),nb=norm(album).replace(/\(.*?\)/g,'');
+  var ok=res.filter(function(x){var xa=norm(x.artistName),xb=norm(x.collectionName);
+    var aOk=va||xa.indexOf(na.slice(0,8))>-1||na.indexOf(xa)>-1;
+    var bOk=xb.indexOf(nb.slice(0,12))>-1||nb.indexOf(xb.slice(0,12))>-1;
+    return aOk&&bOk&&(!va||xb.indexOf(nb.slice(0,14))===0);});
+  ok.sort(function(a,b){return Math.abs(norm(a.collectionName).length-nb.length)-Math.abs(norm(b.collectionName).length-nb.length);});
+  return ok[0]?ok[0].artworkUrl100.replace('100x100bb','600x600bb'):'';
+}
+/* Search "artist album" first; if that misses, scan the artist's catalog. Never trust an album-only match. */
+function lookupCover(artist,album){
+  return itunes((artist==='Various Artists'?'':artist+' ')+album).then(function(res){
+    var u=pickCover(res,artist,album);
+    if(u||artist==='Various Artists') return u;
+    return itunes(artist,'&attribute=artistTerm').then(function(r2){return pickCover(r2,artist,album);});
+  }).catch(function(){return '';});
+}
+function findCover(){
+  var b=document.getElementById('findbtn');b.textContent='Looking...';b.disabled=true;
+  lookupCover(val('f-artist'),val('f-album')).then(function(u){
+    b.textContent='Find cover';b.disabled=false;
+    if(u){setv('f-img',u);preview();} else {b.textContent='None found';setTimeout(function(){b.textContent='Find cover';},2000);}
+  });
 }
 function statusChanged(){
   var s=document.getElementById('f-status').value;
@@ -560,7 +651,7 @@ function openM(id){
   setv('f-status',r?r.status:(view==='have'?'have':view==='ontheway'?'ontheway':'hunting'));
   setv('f-tier',r?(r.tier||''):'medium');
   setv('f-vinyl',r?(r.vinyl||'yes'):'yes');
-  setv('f-date',r?r.date:'');setv('f-pressing',r?r.pressing:'');setv('f-where',r?r.where:'');setv('f-notes',r?r.notes:'');
+  setv('f-img',r?r.imgurl:'');setv('f-date',r?r.date:'');setv('f-pressing',r?r.pressing:'');setv('f-where',r?r.where:'');setv('f-notes',r?r.notes:'');
   if(!r) statusChanged();
   preview();
   document.getElementById('mwrap').style.display='flex';
@@ -578,7 +669,7 @@ function saveM(){
     status:document.getElementById('f-status').value,
     tier:document.getElementById('f-tier').value,
     vinyl:document.getElementById('f-vinyl').value,
-    pressing:val('f-pressing'),where:val('f-where'),date:val('f-date'),notes:val('f-notes'),
+    pressing:val('f-pressing'),where:val('f-where'),date:val('f-date'),notes:val('f-notes'),imgurl:val('f-img'),
     updated:firebase.firestore.FieldValue.serverTimestamp()
   };
   rec.dateISO=toISO(rec.date)||(rec.date?todayISO():'');
@@ -589,8 +680,9 @@ function saveM(){
     rec.added=firebase.firestore.FieldValue.serverTimestamp();
   }
   closeM();setStatus('Saving...');
-  (id?col.doc(id).update(rec):col.add(rec)).then(function(){
+  (id?col.doc(id).update(rec).then(function(){return col.doc(id);}):col.add(rec)).then(function(ref){
     setStatus('Saved.');setTimeout(function(){setStatus('');},2000);
+    if(!rec.imgurl) lookupCover(rec.artist,rec.album).then(function(u){if(u) ref.update({imgurl:u,imgsrc:'itunes'});});
   }).catch(function(e){setStatus('Error: '+e.message);console.error(e);});
 }
 document.addEventListener('keydown',function(ev){

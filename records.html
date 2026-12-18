@@ -665,9 +665,14 @@ function openM(id){
   if(!r) statusChanged();
   preview();
   document.getElementById('mwrap').style.display='flex';
+  mSnap=formSnap();
   setTimeout(function(){document.getElementById(r?'f-album':'f-artist').focus();},50);
 }
 function closeM(){document.getElementById('mwrap').style.display='none';editId=null;}
+/* Outside clicks and Escape only close the box when nothing has been changed. */
+var MFIELDS=['f-artist','f-album','f-status','f-tier','f-vinyl','f-img','f-date','f-pressing','f-where','f-notes'],mSnap='';
+function formSnap(){return MFIELDS.map(function(id){return document.getElementById(id).value;}).join('\u0001');}
+function softClose(){if(formSnap()===mSnap) closeM();}
 function saveM(){
   if(!currentUser){setStatus('Sign in to save.');return;}
   var artist=val('f-artist'),album=val('f-album');
@@ -696,10 +701,13 @@ function saveM(){
   }).catch(function(e){setStatus('Error: '+e.message);console.error(e);});
 }
 document.addEventListener('keydown',function(ev){
-  if(ev.key==='Escape') closeM();
+  if(ev.key==='Escape'&&document.getElementById('mwrap').style.display==='flex') softClose();
   if(ev.key==='Enter'&&document.getElementById('mwrap').style.display==='flex'&&ev.target.tagName==='INPUT') saveM();
 });
-document.getElementById('mwrap').addEventListener('click',function(ev){if(ev.target===this) closeM();});
+/* Count a click as "outside" only if the press also started outside, so drag-selecting text past the edge doesn't close it. */
+var mDownOut=false;
+document.getElementById('mwrap').addEventListener('mousedown',function(ev){mDownOut=(ev.target===this);});
+document.getElementById('mwrap').addEventListener('click',function(ev){if(ev.target===this&&mDownOut) softClose();mDownOut=false;});
 
 /* Spreadsheet back out, any time */
 function exportCSV(){
